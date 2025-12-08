@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, type FieldValues, type SubmitHandler } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 
@@ -40,6 +40,9 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar } from "@/components/ui/calendar"
 import { ChevronDownIcon } from "lucide-react"
+import { useAppDispatch } from "@/redux/hook"
+import { addTask } from "@/redux/features/task/taskSlice"
+import type { ITask } from "@/types"
 
 // ===================== Form Schema =====================
 const TaskFormSchema = z.object({
@@ -53,7 +56,8 @@ type TaskFormValues = z.infer<typeof TaskFormSchema>
 
 // ===================== Component =====================
 export function AddTaskModal() {
-  const [openDate, setOpenDate] = useState(false)
+  const dispatch = useAppDispatch();
+  const [openDate, setOpenDate] = useState(false);
 
   const form = useForm<TaskFormValues>({
     resolver: zodResolver(TaskFormSchema),
@@ -65,9 +69,10 @@ export function AddTaskModal() {
     },
   })
 
-  const onSubmit = (data: TaskFormValues) => {
-    console.log("Form Submitted:", data)
+  const onSubmit: SubmitHandler<FieldValues> = (data) => {
+    dispatch(addTask(data as ITask));
     form.reset()
+    
   }
 
   return (
@@ -154,7 +159,7 @@ export function AddTaskModal() {
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-48 justify-between font-normal"
+                        className="justify-between font-normal"
                         onClick={() => setOpenDate(true)}
                       >
                         {field.value ? field.value.toLocaleDateString() : "Select date"}

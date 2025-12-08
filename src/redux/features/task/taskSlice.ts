@@ -1,55 +1,70 @@
 import type { RootState } from "@/redux/store";
 import type { ITask } from "@/types";
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction, nanoid } from "@reduxjs/toolkit";
+
 
 
 interface InitialState {
     tasks: ITask[];
-    filter: "all" | "completed" | "pending";
+    filter: "all" | "high" | "medium" | "low";
 };
 
-const initialState : InitialState = {
-    tasks: [
-        {
-            id: '1364646',
-            title: 'Initial Task Frontend',
-            description: 'This is the initial task description',
-            dueDate: '2025-11-30',
-            isCompleted: false,
-            priority: 'High',
-        },
-        {
-            id: '1364647',
-            title: 'Initial Task GitHub Repo',
-            description: 'This is the initial task description',
-            dueDate: '2025-11-30',
-            isCompleted: false,
-            priority: 'Medium',
-        },
-        {
-            id: '1364648',
-            title: 'Initial Task Node Backend',
-            description: 'This is the is the initial task description',
-            dueDate: '2025-12-30',
-            isCompleted: false,
-            priority: 'Low',
-        }
-    ],
+const initialState: InitialState = {
+    tasks: [],
     filter: "all",
+}
+
+type DraftTask = Pick<ITask, "title" | "description" | "priority" | "dueDate">;
+const createTask = (taskData: DraftTask): ITask => {
+    return {
+        id: nanoid(),
+        isCompleted: false,
+        ...taskData,
+    }
 }
 
 const taskSlice = createSlice({
     name: 'task',
     initialState,
-    reducers: {},
+    reducers: {
+        addTask: (state, action: PayloadAction<DraftTask>) => {
+
+            const taskData = createTask(action.payload);
+            state.tasks.push(taskData);
+        },
+        toggleCompleteState: (state, action: PayloadAction<string>) => {
+            state.tasks.forEach((task) => task.id === action.payload ? (task.isCompleted = !task.isCompleted) : task);
+        },
+        deleteTask: (state, action: PayloadAction<string>) => {
+            state.tasks = state.tasks.filter((task) => task.id !== action.payload)
+        },
+        updateFilter: (state, action: PayloadAction<"all" | "high" | "medium" | "low">) => {
+            state.filter = action.payload;
+        }
+    }
 });
 
 
 export const selectTasks = (state: RootState) => {
-    return state.todo.tasks;
+    const filter = state.todo.filter;
+    if(filter === 'low'){
+        return state.todo.tasks.filter((task) => task.priority === "low");
+    }else if(filter === 'high'){
+        return state.todo.tasks.filter((task) => task.priority === "high");
+    }else if(filter === 'medium'){
+        return state.todo.tasks.filter((task) => task.priority === "medium");
+    }else{
+        return state.todo.tasks
+    }
 };
 export const selectFilter = (state: RootState) => {
     return state.todo.filter;
 };
 
+export const { addTask, toggleCompleteState, deleteTask, updateFilter } = taskSlice.actions;
+
 export default taskSlice.reducer;
+
+
+
+
